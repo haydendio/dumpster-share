@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dumpster Share prices</title>
+<meta name="description" content="Dumpster and dump trailer prices for Jefferson County and St. Francois County, Missouri. See what fits and request a quote.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sun:#ffd22e;--ink:#17191c;--blue:#1c5fa8;--red:#c93424;--road:#3b3f45;--soft:#5a5f66;--line:#d5d8dc}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.in{max-width:1120px;margin:auto}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;max-width:17ch;text-wrap:balance}
+h2{font-size:clamp(27px,3.4vw,36px);line-height:1.1;font-weight:800}
+h3{font-size:23px;line-height:1.2;font-weight:800}
+header{background:var(--sun)}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding:10px max(5vw,16px)}
+nav b{font-size:21px;font-weight:800}
+nav div{display:flex;flex-wrap:wrap;gap:0 22px}
+nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px}
+.hero{padding-top:clamp(14px,2vw,28px);padding-bottom:clamp(120px,13vw,170px)}
+.hero p{margin-top:14px;max-width:54ch;font-size:19px}
+.prices{padding-top:0}
+.prices .in{margin-top:clamp(-130px,-10vw,-92px)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.card{display:flex;flex-direction:column}
+.card+.card{border-left:1px solid var(--line)}
+.card svg{display:block;width:100%;background:#cfe6f5}
+.body{padding:22px clamp(18px,3vw,32px) 28px;display:flex;flex-direction:column;gap:14px;flex:1}
+.price{font-size:clamp(44px,6vw,62px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.price small{font-size:17px;font-weight:600}
+.terms{flex:1}
+.btn{font:600 17px/1.2 Overpass,Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 22px;border:0;border-radius:8px;background:var(--ink);color:#fff;text-decoration:none;cursor:pointer}
+[hidden]{display:none!important}
+.btn:hover{background:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.note{margin-top:14px;color:var(--soft);font-size:15px}
+.fits{padding-top:0}
+.fits .lead{margin-top:10px;max-width:62ch}
+:is(.tile,.box) .a{fill:#8b929b}:is(.tile,.box) .b{fill:#5a5f66}:is(.tile,.box) .c{fill:#17191c}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:20px 36px;margin:22px 0 14px}
+.pick{grid-row:1/3}
+#tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.pic{display:flex;align-items:flex-end;justify-content:center;height:72px;margin-bottom:8px}
+.tile{display:flex;flex-direction:column}.step{margin-top:auto!important;padding-top:8px}
+.tile small{display:block;margin-top:3px;font-size:14px;line-height:1.4;color:var(--soft)}
+.tile label{display:block;font-weight:600;line-height:1.25}
+.step{display:flex;justify-content:center;gap:4px;margin-top:8px}
+.step button{width:44px;height:44px;flex:none;border:0;border-radius:8px;background:var(--ink);color:#fff;font:800 22px/1 Overpass,Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+.step button:hover{background:var(--blue)}
+.step input{width:52px;height:44px;border:0;background:none;color:inherit;text-align:center;font:800 20px/1 Overpass,Arial,sans-serif;appearance:textfield;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{appearance:none;margin:0}
+.clear{min-height:44px;margin-top:8px;padding:0;border:0;background:none;color:inherit;font:600 16px/1 Overpass,Arial,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.verdict{background:var(--sun);border-radius:10px;padding:16px 20px}
+.verdict b{display:block;font-size:23px;line-height:1.2;font-weight:800}
+.boxes{display:grid;gap:18px;align-content:start}
+.box{border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.box.best{border-color:var(--ink)}
+.box>svg{display:block;width:100%;background:#cfe6f5}
+.box div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 16px;padding:10px 16px}
+.box strong{font-size:24px;font-variant-numeric:tabular-nums}
+.tags{min-height:0;padding:10px 16px 0!important;justify-content:flex-start!important;gap:8px!important}
+.tags span{background:var(--sun);border-radius:6px;padding:4px 10px;font-weight:800;font-size:16px}
+.box .btn{display:flex;margin:4px 16px 16px}
+.verdict b+b{margin-top:4px}
+.box p{flex-basis:100%;font-size:15px;color:var(--soft)}
+.ask{background:var(--blue);color:#fff}
+.ask .in{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:28px 56px}
+.ask p{margin-top:12px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+form label{display:block;font-weight:600}
+.wide{grid-column:1/-1}
+form input,form select,form textarea{display:block;width:100%;min-height:48px;margin-top:5px;padding:10px 12px;border:0;border-radius:6px;background:#fff;color:var(--ink);font:16px/1.4 Overpass,Arial,sans-serif}
+form .btn{background:var(--sun);color:var(--ink)}
+form .btn:hover{background:#fff}
+#closed{margin:0;background:#fff;color:var(--ink);border-radius:8px;padding:14px 18px;font-weight:600}
+form :is(input,select,textarea):disabled{opacity:.6}
+#open{background:#fff;color:var(--ink);border-radius:8px;padding:12px 18px}
+#open p{margin:0;padding:4px 0;font-weight:600}
+#open button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--blue);font:600 16px/1 Overpass,Arial,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.trap{position:absolute;left:-9999px}
+form .btn:disabled{opacity:.7;cursor:default}
+#done{background:#fff;color:var(--ink);border-radius:8px;padding:18px 20px}
+#done pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:10px 0 0}
+#done p{margin:0;font-weight:600}
+footer{background:var(--ink);color:#fff}
+footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px}
+@media(max-width:640px){.plan{display:block}.plan>*+*{margin-top:16px}.verdict{position:sticky;bottom:8px;z-index:1;padding:12px 16px;box-shadow:0 2px 12px #0004}.verdict b{font-size:19px}.verdict span{display:block;font-size:15px;line-height:1.4}.cards,.ask .in,form{grid-template-columns:minmax(0,1fr)}.card+.card{border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <nav aria-label="Main"><b>Dumpster Share</b><div><a href="#prices">Prices</a><a href="#fits">Build your load</a><a href="#quote">Get a quote</a></div></nav>
+  <div class="band hero"><div class="in">
+    <h1>See the price before you fill it</h1>
+    <p>Dumpsters and dump trailers in Jefferson County and St. Francois County, Missouri.</p>
+  </div></div>
+</header>
+
+<main>
+<section class="band prices" id="prices" aria-label="Prices"><div class="in">
+  <div class="cards">
+    <article class="card">
+      <svg viewBox="0 0 480 190" role="img" aria-label="Blue 20 yard roll-off dumpster"><path d="M0 118Q110 92 230 116T480 104V190H0z" fill="#a9cfe4"/><path d="M0 164H480V190H0z" fill="#3b3f45"/>
+        <path d="M24 72H456L444 158H36z" fill="#1c5fa8"/><path d="M30 118H450L444 158H36z" fill="#164d8a"/><path d="M62 78h11v78h-11z" fill="#3f82cb"/><path d="M120 78h11v78h-11z" fill="#3f82cb"/><path d="M178 78h11v78h-11z" fill="#3f82cb"/><path d="M236 78h11v78h-11z" fill="#3f82cb"/><path d="M294 78h11v78h-11z" fill="#3f82cb"/><path d="M352 78h11v78h-11z" fill="#3f82cb"/><path d="M410 78h11v78h-11z" fill="#3f82cb"/>
+        <path d="M18 66H462V79H18z" fill="#4b90da"/><circle cx="70" cy="161" r="9" fill="#17191c"/><circle cx="70" cy="161" r="3.8" fill="#d5d8dc"/><circle cx="410" cy="161" r="9" fill="#17191c"/><circle cx="410" cy="161" r="3.8" fill="#d5d8dc"/></svg>
+      <div class="body">
+        <h3>20 yard dumpster</h3>
+        <p class="price">$660</p>
+        <p class="terms">Includes 3 tons. After that, $220 per ton.</p>
+        <a class="btn" href="#quote" data-pick="20 yard dumpster">Request this dumpster</a>
+      </div>
+    </article>
+    <article class="card">
+      <svg viewBox="0 0 480 190" role="img" aria-label="Red 16 foot dump trailer with wood boards on top of the sides"><path d="M0 118Q110 92 230 116T480 104V190H0z" fill="#a9cfe4"/><path d="M0 164H480V190H0z" fill="#3b3f45"/>
+        <path d="M30 141H446V149H30zM54 145h8v23h-8zM46 164h24v4H46z" fill="#24272b"/><circle cx="30" cy="143" r="8" fill="#17191c"/>
+        <path d="M124 83H444V100H124z" fill="#c98f4e"/><path d="M124 91H444V93H124z" fill="#a87339"/><path d="M150 82h8v18h-8z" fill="#8a5a2b"/><path d="M197 82h8v18h-8z" fill="#8a5a2b"/><path d="M244 82h8v18h-8z" fill="#8a5a2b"/><path d="M291 82h8v18h-8z" fill="#8a5a2b"/><path d="M338 82h8v18h-8z" fill="#8a5a2b"/><path d="M385 82h8v18h-8z" fill="#8a5a2b"/><path d="M432 82h8v18h-8z" fill="#8a5a2b"/>
+        <path d="M124 100H444V141H124z" fill="#c93424"/><path d="M124 122H444V141H124z" fill="#a82819"/><path d="M150 101h8v39h-8z" fill="#e25a48"/><path d="M197 101h8v39h-8z" fill="#e25a48"/><path d="M244 101h8v39h-8z" fill="#e25a48"/><path d="M291 101h8v39h-8z" fill="#e25a48"/><path d="M338 101h8v39h-8z" fill="#e25a48"/><path d="M385 101h8v39h-8z" fill="#e25a48"/><path d="M432 101h8v39h-8z" fill="#e25a48"/>
+        <path d="M120 98H448V104H120z" fill="#ea6a58"/>
+        <path d="M252 146Q254 132 268 132H340Q354 132 356 146z" fill="#24272b"/><circle cx="284" cy="154" r="16" fill="#17191c"/><circle cx="284" cy="154" r="6.7" fill="#d5d8dc"/><circle cx="324" cy="154" r="16" fill="#17191c"/><circle cx="324" cy="154" r="6.7" fill="#d5d8dc"/></svg>
+      <div class="body">
+        <h3>12 yard dump trailer</h3>
+        <p class="price">$300 <small>minimum</small></p>
+        <p class="terms">Includes drop-off, pickup and 1 ton. After that, $140 per ton. The bed is 16 × 7 ft, with 2 ft sides plus 10 inch wood boards.</p>
+        <a class="btn" href="#quote" data-pick="12 yard dump trailer">Request this trailer</a>
+      </div>
+    </article>
+  </div>
+  <p class="note">Weight is measured at the dump, so any extra weight charge is added afterward.</p>
+</div></section>
+
+<section class="band fits" id="fits"><div class="in">
+  <h2>Build your load</h2>
+  <p class="lead">Add what you're getting rid of. We'll load it up and show the lowest price and the fewest loads.</p>
+  <div class="plan">
+    <div class="pick"><div id="tiles"></div><button class="clear" id="clear" type="button">Clear all</button></div>
+    <div class="verdict" role="status"><b id="best"></b><b id="fewest"></b><span id="why"></span></div>
+    <div class="boxes"><div class="box" id="boxD"></div><div class="box" id="boxT"></div></div>
+  </div>
+  <p class="note">*Missouri doesn't allow fridges, washers, dryers and other major appliances in landfills. Ask us before loading one.</p>
+  <p class="note">Estimates use typical item sizes and weights and leave a quarter of the space empty for gaps, so the cubic feet shown are what you can really use. Drawings are to scale. Large trash bags are 42 gallon. Your final price uses the actual weight at the dump.</p>
+</div></section>
+
+<section class="band ask" id="quote"><div class="in">
+  <div>
+    <h2>Get a quote</h2>
+    <p>Tell us where it's going and what you're throwing away.</p>
+  </div>
+  <form id="form">
+    <p class="wide" id="closed" hidden>Online requests aren't open yet. Please check back soon.</p>
+    <label for="name">Name<input id="name" name="name" autocomplete="name" required></label>
+    <label for="phone">Phone<input id="phone" name="phone" type="tel" autocomplete="tel" required></label>
+    <label for="town">Town or ZIP<input id="town" name="town" required></label>
+    <label for="date">Date needed<input id="date" name="date" type="date"></label>
+    <label class="wide" for="item">What do you need?<select id="item" name="item"><option>20 yard dumpster</option><option>12 yard dump trailer</option><option>Not sure yet</option></select></label>
+    <label class="wide" for="load">What are you throwing away?<textarea id="load" name="load" rows="3"></textarea></label>
+    <div class="wide" id="open" role="status" hidden></div>
+    <div class="trap" aria-hidden="true"><label for="website">Leave this empty<input id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button class="btn wide" id="send" type="submit">Request a quote</button>
+    <div class="wide" id="done" role="status" tabindex="-1" hidden><p id="doneMsg"></p><pre id="doneText"></pre></div>
+  </form>
+</div></section>
+</main>
+
+<footer class="band"><div class="in"><b>Dumpster Share</b><span>Serving Jefferson County and St. Francois County, Missouri</span></div></footer>
+
+<script>
+{
+  // Settings. If you change a price, change the matching text on the cards too.
+  const LIVE_URL = ''; // Web app address from Google Apps Script. While this is empty, the public form is closed.
+  const SCRIPT_URL = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/api' : LIVE_URL;
+  const DUMPSTER = {base: 660, included: 3, perTon: 220}; // Each dumpster includes 3 tons.
+  const TRAILER = {base: 300, included: 1, perTon: 140}; // Minimum for each load: drop-off, pickup and 1 ton.
+
+  // Typical weight in pounds and outside size in inches (width, depth, height). "crop" frames the drawing, and "tip" items ride lying down. Edit these to change the estimates.
+  const FILL = 0.75; // Share of the container that gets used; the rest is gaps.
+  // Inside length, width and height in inches. The trailer is 16 x 7 ft with 2 ft sides plus 10 inch wood boards.
+  // The dumpster's length and width are typical; its height is set so it holds exactly 20 yards.
+  const BED = {dumpster: [264, 90, 20 * 46656 / (264 * 90)], trailer: [192, 84, 34]};
+  const yards = ([l, w, h]) => l * w * h / 46656;
+  const YARDS = {dumpster: yards(BED.dumpster), trailer: yards(BED.trailer)};
+  const ITEMS = [
+    {name: 'Small couch', crop: '3 8 54 32', lbs: 140, size: [72, 34, 33], art: '<path class="a" d="M10 8h40v18H10z"/><path class="b" d="M3 18h9v18H3zM48 18h9v18h-9zM12 25h36v11H12z"/><path class="c" d="M6 36h5v4H6zM49 36h5v4h-5zM29.500 25h1v11h-1z"/>'},
+    {name: 'Standard couch', crop: '3 8 54 32', lbs: 180, size: [84, 36, 34], art: '<path class="a" d="M10 8h40v18H10z"/><path class="b" d="M3 18h9v18H3zM48 18h9v18h-9zM12 25h36v11H12z"/><path class="c" d="M6 36h5v4H6zM49 36h5v4h-5zM29.500 25h1v11h-1z"/>'},
+    {name: 'Sectional', crop: '0 4 60 36', size: [108, 84, 34], note: 'comes apart in 2 pieces', art: '<path class="a" d="M5 4h50v16H5z"/><path class="b" d="M0 12h6v18H0zM6 19h34v11H6z"/><path class="c" d="M2 30h4v3H2zM17 19h.7v11H17zM28.500 19h.7v11h-.7z"/><path class="a" d="M40 19h15v10H40z"/><path class="b" d="M55 12h5v26h-5zM40 28h15v10H40z"/><path class="c" d="M42 38h4v2h-4zM55 38h4v2h-4z"/>', pieces: [
+      {crop: '0 8 60 32', lbs: 205, size: [108, 36, 34], art: '<path class="a" d="M8 8h52v18H8z"/><path class="b" d="M0 18h9v18H0zM9 25h51v11H9z"/><path class="c" d="M3 36h5v4H3zM53 36h5v4h-5zM25.500 25h1v11h-1zM42.500 25h1v11h-1z"/>'},
+      {crop: '0 8 60 32', lbs: 95, size: [48, 36, 34], art: '<path class="a" d="M0 8h50v18H0z"/><path class="b" d="M50 18h10v18H50zM0 25h50v11H0z"/><path class="c" d="M3 36h6v4H3zM52 36h6v4h-6z"/>'}]},
+    {name: 'Love seat', crop: '9 8 42 32', lbs: 130, size: [60, 36, 34], art: '<path class="a" d="M16 8h28v18H16z"/><path class="b" d="M9 18h9v18H9zM42 18h9v18h-9zM18 25h24v11H18z"/><path class="c" d="M12 36h5v4h-5zM43 36h5v4h-5z"/>'},
+    {name: 'Recliner', crop: '14 3 41 37', lbs: 100, size: [36, 38, 40], art: '<path class="a" d="M14 5l13-2 6 23H20z"/><path class="b" d="M17 21h25v15H17zM42 24l13 5-2 5-11-3z"/><path class="c" d="M20 36h19v4H20z"/>'},
+    {name: 'Queen mattress', crop: '3 13 54 23', lbs: 80, size: [60, 80, 11], art: '<path class="a" d="M12 13h36l9 14H3z"/><path class="b" d="M3 27h54v9H3z"/><path class="c" d="M3 31h54v1H3z"/>'},
+    {name: 'Dresser', crop: '6 8 48 32', lbs: 130, size: [60, 18, 34], art: '<path class="a" d="M6 8h48v29H6z"/><path class="b" d="M9 12h20v10H9zM31 12h20v10H31zM9 24h20v10H9zM31 24h20v10H31z"/><path class="c" d="M17 16h4v2h-4zM39 16h4v2h-4zM17 28h4v2h-4zM39 28h4v2h-4zM9 37h4v3H9zM47 37h4v3h-4z"/>'},
+    {name: 'Fridge*', tip: true, crop: '19 2 22 38', lbs: 250, size: [36, 32, 69], art: '<path class="a" d="M19 2h22v13H19z"/><path class="b" d="M19 16h22v22H19z"/><path class="c" d="M22 7h2v6h-2zM22 19h2v9h-2zM21 38h4v2h-4zM35 38h4v2h-4z"/>'},
+    {name: 'Large trash bag', crop: '10 4 40 36', lbs: 30, size: [18, 18, 30], art: '<path class="b" d="M26 11Q8 20 10 33q1 7 20 7t20-7Q52 20 34 11z"/><path class="c" d="M24 4l6 4 6-4-2 8h-8z"/><path class="a" d="M20 20q-5 6-4 12l3-1q0-6 4-10z"/>'},
+    {name: 'Washer or dryer*', crop: '16 4 28 34', lbs: 170, size: [27, 30, 39], art: '<path class="a" d="M16 4h28v8H16z"/><path class="b" d="M16 13h28v25H16z"/><circle class="c" cx="30" cy="25" r="9"/><circle class="a" cx="30" cy="25" r="6"/>'},
+  ];
+  const $ = id => document.getElementById(id);
+  const money = n => '$' + n.toLocaleString('en-US', {maximumFractionDigits: 2});
+
+  // Load builder
+  const START = {'Standard couch': 1, 'Love seat': 1, 'Recliner': 1, 'Queen mattress': 1, 'Large trash bag': 8};
+  const MAX = 60;
+  // A sectional is L-shaped, so its space and weight come from its two pieces.
+  const volume = i => i.pieces ? i.pieces.reduce((a, p) => a + volume(p), 0) : i.size[0] * i.size[1] * i.size[2] / 1728;
+  const plain = i => i.name.replace('*', '');
+  $('tiles').innerHTML = ITEMS.map((i, n) => `<div class="tile"><div class="pic"><svg width="${i.size[0]}" height="${i.name === 'Queen mattress' ? 24 : i.size[2]}" viewBox="${i.crop}" preserveAspectRatio="none" aria-hidden="true">${i.art}</svg></div><label for="qty${n}">${i.name}</label><small>${i.size.join(' × ')} in<br>${Math.round(volume(i))} cu ft${i.note ? ', ' + i.note : ''}</small><div class="step"><button type="button" data-n="${n}" data-by="-1" aria-label="Remove one: ${plain(i)}">−</button><input id="qty${n}" type="number" inputmode="numeric" min="0" max="${MAX}" value="${START[i.name] || 0}"><button type="button" data-n="${n}" data-by="1" aria-label="Add one: ${plain(i)}">+</button></div></div>`).join('');
+  const count = n => Math.min(MAX, Math.max(0, Math.floor(Number($('qty' + n).value) || 0)));
+
+  // Put the biggest items in first and start another load when one is full.
+  function pack(units, size) {
+    const room = size * 27 * FILL, loads = [];
+    for (const u of units) {
+      let l = loads.find(l => l.used + volume(u) <= room + 1e-6);
+      if (!l) loads.push(l = {used: 0, units: []});
+      l.used += volume(u);
+      l.units.push(u);
+    }
+    return loads;
+  }
+  // Set each item in the lowest open spot, on a grid of 3 inch squares, using its real size.
+  function place(units, [bedL, bedW]) {
+    const C = 3, L = Math.floor(bedL / C), W = Math.floor(bedW / C);
+    const top = new Float32Array(L * W);
+    return units.map(u => {
+      const [w, d, h] = u.tip ? [u.size[2], u.size[0], u.size[1]] : u.size;
+      let best = null;
+      for (const [l, k] of w === d ? [[w, d]] : [[w, d], [d, w]]) {
+        const a = Math.round(l / C), b = Math.round(k / C);
+        for (let x = 0; x + a <= L; x++) for (let y = 0; y + b <= W; y++) {
+          let z = 0;
+          for (let i = x; i < x + a && (!best || z <= best.z); i++) for (let j = y; j < y + b; j++) z = Math.max(z, top[i * W + j]);
+          const score = z * 1000 + (l < k ? 900 : 0) + (x + a) * 10 + y; // Lowest first, then lengthwise.
+          if (!best || score < best.score) best = {score, x, y, z, a, b, l, k, h, u};
+        }
+      }
+      for (let i = best.x; i < best.x + best.a; i++) for (let j = best.y; j < best.y + best.b; j++) top[i * W + j] = best.z + h;
+      return {u, x: best.x * C, y: best.y * C, z: best.z, l: best.a * C, k: best.b * C, h};
+    });
+  }
+  // Order the boxes so nearer ones cover the ones behind, below and to the left.
+  function paintOrder(boxes) {
+    const under = (p, q) => p.z + p.h <= q.z || p.y >= q.y + q.k || p.x + p.l <= q.x;
+    const left = boxes.slice(), out = [];
+    while (left.length) {
+      let n = left.findIndex(p => left.every(q => q === p || under(p, q) || !under(q, p)));
+      out.push(...left.splice(Math.max(0, n), 1));
+    }
+    return out;
+  }
+  // Containers and items share one scale: 1.5 pixels per inch, seen from the front and slightly above.
+  function picture(loads, bed, trailer) {
+    const S = 1.5, D = 0.35, [L, W, H] = bed, x0 = trailer ? 100 : 16, y0 = 152;
+    const P = (x, y, z) => `${(x0 + (x + y * D) * S).toFixed(1)} ${(y0 - (z + y * D) * S).toFixed(1)}`;
+    const face = (pts, fill, more = '') => `<path d="M${pts.map(p => P(...p)).join('L')}z" fill="${fill}" ${more}/>`;
+    const wheel = (cx, r) => `<circle cx="${cx}" cy="${184 - r}" r="${r}" fill="#17191c"/><circle cx="${cx}" cy="${184 - r}" r="${r * .42}" fill="#d5d8dc"/>`;
+    const [dark, mid, main] = trailer ? ['#7d2218', '#982c1e', '#c93424'] : ['#123d6e', '#174f8c', '#1c5fa8'];
+    const steel = trailer ? 24 : H;
+    const wall = (a, b, z1, z2, fill, more) => face([[...a, z1], [...b, z1], [...b, z2], [...a, z2]], fill, more);
+    const inside = face([[0, 0, 0], [L, 0, 0], [L, W, 0], [0, W, 0]], dark)
+      + wall([0, W], [L, W], 0, steel, mid) + wall([0, 0], [0, W], 0, steel, dark)
+      + (trailer ? wall([0, W], [L, W], steel, H, '#c98f4e') + wall([0, 0], [0, W], steel, H, '#8a5a2b') : '');
+    const line = 'stroke="#17191c" stroke-width=".7" stroke-linejoin="round"';
+    const items = !loads.length ? '' : paintOrder(place(loads[0].units, bed)).map(({u, x, y, z, l, k, h}) => {
+      const [fx, fy] = P(x, y, z + h).split(' ');
+      return face([[x, y, z + h], [x + l, y, z + h], [x + l, y + k, z + h], [x, y + k, z + h]], '#dfe2e6', line)
+        + face([[x + l, y, z], [x + l, y + k, z], [x + l, y + k, z + h], [x + l, y, z + h]], '#b4bac1', line)
+        + face([[x, y, z], [x + l, y, z], [x + l, y, z + h], [x, y, z + h]], '#fff', line)
+        + `<svg x="${+fx + 1}" y="${+fy + 1}" width="${l * S - 2}" height="${h * S - 2}" viewBox="${u.crop}" preserveAspectRatio="none">${u.art}</svg>`;
+    }).join('');
+    const front = wall([L, 0], [L, W], 0, steel, main, 'fill-opacity=".3"') + wall([0, 0], [L, 0], 0, steel, main, 'fill-opacity=".08"')
+      + (trailer ? wall([L, 0], [L, W], steel, H, '#c98f4e', 'fill-opacity=".4"') + wall([0, 0], [L, 0], steel, H, '#c98f4e', 'fill-opacity=".12"') : '')
+      + face([[0, 0, H], [L, 0, H], [L, W, H], [0, W, H]], 'none', `stroke="${trailer ? '#a87339' : main}" stroke-width="3" stroke-linejoin="round"`)
+      + `<path d="M${P(0, 0, 0)}L${P(0, 0, H)}M${P(L, 0, 0)}L${P(L, 0, H)}" stroke="${main}" stroke-width="4"/>`;
+    const base = trailer
+      ? `<path d="M22 153H${x0 + L * S}V161H22zM46 157h8v23h-8z" fill="#24272b"/><circle cx="22" cy="155" r="8" fill="#17191c"/>`
+      : `<path d="M${x0} 152H${x0 + L * S}V160H${x0}z" fill="${dark}"/>`;
+    return `<svg viewBox="0 0 480 198" aria-hidden="true"><path d="M0 178H480V198H0z" fill="#3b3f45"/>${inside}${items}${front}${base}
+      ${trailer ? wheel(250, 14) + wheel(284, 14) : wheel(66, 11) + wheel(362, 11)}</svg>`;
+  }
+
+  let plan = null;
+  function build() {
+    const picks = ITEMS.map((i, n) => ({i, q: count(n)})).filter(p => p.q);
+    const units = picks.flatMap(p => Array(p.q).fill(p.i.pieces || [p.i]).flat()).sort((a, b) => volume(b) - volume(a));
+    const d = pack(units, YARDS.dumpster), t = pack(units, YARDS.trailer);
+    const dn = d.length, tn = t.length;
+    const lbs = units.reduce((a, u) => a + u.lbs, 0);
+    const tons = lbs ? Math.max(0.1, Math.round(lbs / 200) / 10) : 0; // Nearest tenth of a ton.
+    const dOver = Math.round(Math.max(0, tons - dn * DUMPSTER.included) * DUMPSTER.perTon);
+    // Each trailer load is weighed on its own, so each gets its own included ton.
+    const tOver = Math.round(t.reduce((a, l) => {
+      const loadTons = Math.round(l.units.reduce((b, u) => b + u.lbs, 0) / 200) / 10;
+      return a + Math.max(0, loadTons - TRAILER.included) * TRAILER.perTon;
+    }, 0));
+    const load = `${lbs.toLocaleString('en-US')} lb (${tons} ${tons === 1 ? 'ton' : 'tons'})`;
+    const dCost = dn * DUMPSTER.base + dOver;
+    const tCost = tn * TRAILER.base + tOver;
+    // Label the lower price and the smaller number of loads. A tie on loads gets no label.
+    const same = dCost === tCost;
+    const cheapD = dCost < tCost;
+    const nameD = dn === 1 ? '1 dumpster' : `${dn} dumpsters`;
+    const nameT = tn === 1 ? '1 trailer load' : `${tn} trailer loads`;
+    const any = units.length > 0;
+    const tagsD = [], tagsT = [];
+    if (any && (cheapD || same)) tagsD.push('Lowest price');
+    if (any && (!cheapD || same)) tagsT.push('Lowest price');
+    if (dn < tn) tagsD.push('Fewest loads');
+    if (tn < dn) tagsT.push('Fewest loads');
+    $('best').textContent = !any ? 'Add an item to start'
+      : same ? `Same price: ${money(dCost)}`
+      : `Lowest price: ${cheapD ? nameD : nameT}, about ${money(cheapD ? dCost : tCost)}`;
+    $('fewest').textContent = dn === tn ? ''
+      : `Fewest loads: ${dn < tn ? nameD : nameT}, about ${money(dn < tn ? dCost : tCost)}`;
+    $('fewest').hidden = dn === tn;
+    $('why').textContent = !any ? 'Use the plus buttons to build your load.'
+      : dn === tn ? (dn === 1 ? 'Everything fits in either one. ' : `Both take ${dn} loads. `) + `Estimated weight: ${load}.`
+      : `Estimated weight: ${load}.`;
+    const show = (id, name, loads, bed, cost, math, tags, trailer) => {
+      const room = Math.round(yards(bed) * 27 * FILL), used = loads.length ? Math.round(loads[0].used) : 0;
+      const pct = Math.round(used / room * 100);
+      $(id).className = 'box' + (tags.length ? ' best' : '');
+      $(id).innerHTML = picture(loads, bed, trailer)
+        + (tags.length ? `<div class="tags">${tags.map(x => `<span>${x}</span>`).join('')}</div>` : '')
+        + `<div><h3>${name}</h3><strong>${any ? 'About ' + money(cost) : ''}</strong><p>${!any ? 'Empty' : loads.length > 1 ? `Needs ${loads.length} loads. This shows the first one.` : `${pct}% full: ${used} of ${room} cu ft`}</p>${any ? `<p>${math}</p>` : ''}</div>`
+        + (any ? `<a class="btn" href="#quote" data-use="${trailer ? 't' : 'd'}">Get a quote for the ${trailer ? 'trailer' : 'dumpster'}</a>` : '');
+    };
+    show('boxD', '20 yard dumpster', d, BED.dumpster, dCost,
+      `${money(dn * DUMPSTER.base)}, ` + (dOver ? `plus ${money(dOver)} for weight over ${dn * DUMPSTER.included} tons` : `${dn * DUMPSTER.included} tons included`), tagsD, false);
+    show('boxT', '12 yard dump trailer', t, BED.trailer, tCost,
+      `${money(tn * TRAILER.base)}, ` + (tOver ? `plus ${money(tOver)} for weight over 1 ton${tn > 1 ? ' a load' : ''}` : `1 ton included${tn > 1 ? ' in each load' : ''}`), tagsT, true);
+    plan = {load, d: dn, t: tn, list: picks.map(p => `${p.q} × ${plain(p.i)}`).join(', ')};
+  }
+  $('tiles').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const q = $('qty' + b.dataset.n);
+    q.value = Math.min(MAX, Math.max(0, count(b.dataset.n) + Number(b.dataset.by)));
+    build();
+  });
+  $('tiles').addEventListener('input', build);
+  $('tiles').addEventListener('change', e => { e.target.value = count(e.target.id.slice(3)); build(); });
+  $('clear').addEventListener('click', () => { ITEMS.forEach((i, n) => { $('qty' + n).value = 0; }); build(); });
+  document.querySelector('.boxes').addEventListener('click', e => {
+    const b = e.target.closest('[data-use]');
+    if (!b) return;
+    const loads = plan[b.dataset.use];
+    $('item').value = b.dataset.use === 'd' ? '20 yard dumpster' : '12 yard dump trailer';
+    checkDate();
+    $('load').value = plan.list + (loads > 1 ? ` (about ${loads} loads)` : '') + `\nEstimated weight: ${plan.load}`;
+  });
+  build();
+
+  for (const a of document.querySelectorAll('[data-pick]'))
+    a.addEventListener('click', () => { $('item').value = a.dataset.pick; checkDate(); });
+
+  // Close the form when there is nowhere to send requests.
+  if (!SCRIPT_URL) {
+    $('closed').hidden = false;
+    for (const field of $('form').elements) field.disabled = true;
+  }
+
+  // Calendar check
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const nice = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'});
+  const now = new Date();
+  $('date').min = iso(now);
+  $('date').max = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 364));
+  const sentence = (r, date) => r.available ? `The ${r.item} is available ${nice(date)}.`
+    : `The ${r.item} is booked ${nice(date)}.` + (r.next ? ` Next open day: ${nice(r.next)}.` : ' Send your request and we\'ll find a day that works.');
+
+  async function ask(url, options) {
+    const answer = await (await fetch(url, {...options, signal: AbortSignal.timeout(30000)})).json();
+    if (!answer.ok) throw new Error('Request refused');
+    return answer.results;
+  }
+  let turn = 0;
+  async function checkDate() {
+    const mine = ++turn, date = $('date').value, box = $('open');
+    box.hidden = !date || !$('date').validity.valid;
+    if (box.hidden) return;
+    const say = text => { const p = document.createElement('p'); p.textContent = text; box.append(p); return p; };
+    box.replaceChildren();
+    if (!SCRIPT_URL) return say('Preview only: the calendar is not connected yet.');
+    say('Checking the calendar…');
+    let results = null;
+    try { results = await ask(SCRIPT_URL + '?' + new URLSearchParams({date, item: $('item').value})); } catch {}
+    if (mine !== turn) return; // A newer check has started.
+    box.replaceChildren();
+    if (!results) return say("We couldn't check the calendar. Send your request and we'll confirm the date.");
+    for (const r of results) {
+      const p = say(sentence(r, date));
+      if (r.available || !r.next) continue;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = `Use ${nice(r.next)}`;
+      b.addEventListener('click', () => { $('item').value = r.item; $('date').value = r.next; checkDate(); $('date').focus(); });
+      p.append(' ', b);
+    }
+  }
+  $('date').addEventListener('change', checkDate);
+  $('item').addEventListener('change', checkDate);
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const show = (message, details = '') => {
+      $('doneMsg').textContent = message;
+      $('doneText').textContent = details;
+      $('done').hidden = false;
+      $('done').focus();
+    };
+    const f = Object.fromEntries(new FormData(e.target));
+    if (!SCRIPT_URL) return show('Preview only: this request was not sent, because the site is not connected yet.',
+      [`Name: ${f.name}`, `Phone: ${f.phone}`, `Town or ZIP: ${f.town}`, `Date needed: ${f.date || 'Flexible'}`, `Needs: ${f.item}`, `Throwing away: ${f.load || 'Not given'}`].join('\n'));
+    $('done').hidden = true;
+    $('send').disabled = true;
+    $('send').textContent = 'Sending…';
+    try {
+      const results = await ask(SCRIPT_URL, {method: 'POST', body: new URLSearchParams(f)});
+      try { sessionStorage.setItem('dateNote', results.map(r => sentence(r, f.date)).join(' ')); } catch {}
+      location.href = 'thanks.html';
+    } catch {
+      show("We couldn't confirm that your request was sent. Please check your connection and try again.");
+    }
+    $('send').disabled = false;
+    $('send').textContent = 'Request a quote';
+  });
+}
+</script>
+</body>
+</html>
